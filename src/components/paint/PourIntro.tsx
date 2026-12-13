@@ -30,7 +30,6 @@ export function PourIntro({ children }: { children: ReactNode }) {
   const svg = useRef<SVGSVGElement>(null);
   const main = useRef<SVGPathElement>(null);
   const rim = useRef<SVGPathElement>(null);
-  const content = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [top, setTop] = useState(0);
   const size = useRef({ w: 1, h: 1 });
@@ -43,9 +42,6 @@ export function PourIntro({ children }: { children: ReactNode }) {
     const el = svg.current;
     if (!el || !main.current || !rim.current) return;
     el.style.visibility = v <= 0.001 ? 'hidden' : 'visible';
-    if (content.current) {
-      content.current.style.transform = `translateY(${-v * 40}px) scale(${1 - v * 0.05})`;
-    }
     // Основная масса краски: от -25% до 125% высоты, чтобы к концу закрыть экран целиком
     const base = (-0.1 + easeIn(clamp(v / 0.9)) * 1.35) * h;
     const phase = v * 2.2;
@@ -63,7 +59,8 @@ export function PourIntro({ children }: { children: ReactNode }) {
       }
       return y;
     };
-    const step = 3;
+    // На узких экранах точек меньше: форма та же, телефону легче
+    const step = w < 700 ? 5 : 3;
     let d = `M-10 -10 L${w + 10} -10`;
     let r = d;
     for (let x = w + 10; x >= -10; x -= step) {
@@ -111,16 +108,20 @@ export function PourIntro({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useMotionValueEvent(p, 'change', draw);
+  const frame = useRef(0);
+  useMotionValueEvent(p, 'change', (v) => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => draw(v));
+  });
 
   if (reduce) return <>{children}</>;
 
   return (
     <div className="relative">
       <div ref={stick} className="sticky overflow-hidden" style={{ top }}>
-        <div ref={content} className="origin-bottom will-change-transform">{children}</div>
+        {children}
         {/* Видимая часть — нижний экран первого блока */}
-        <svg ref={svg} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[100vh] w-full" style={{ visibility: 'hidden' }}>
+        <svg ref={svg} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[100vh] w-full" style={{ visibility: 'hidden', willChange: 'transform', contain: 'strict' }}>
           <path ref={rim} fill="#24466f" />
           <path ref={main} fill="var(--color-navy)" />
         </svg>

@@ -1,9 +1,9 @@
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Send, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, Send, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { partById } from '@brand/parts';
 import { schedule } from '@brand/schedule';
-import { bookingServices } from '@brand/services';
+import { bookingServices, services } from '@brand/services';
 import { site, telegramBotLink } from '@brand/site';
 import {
   booking, humanDate, monthShort, weekdayShort, fromISODate,
@@ -125,8 +125,10 @@ export function Booking() {
 
   const freeCount = useMemo(() => slots?.filter((s) => s.status === 'free').length ?? 0, [slots]);
 
+  const svc = bookingServices.find((s) => s.id === serviceId);
+
   return (
-    <section id="booking" aria-labelledby="booking-title" className="relative bg-sky-soft py-24 md:py-28">
+    <section id="booking" aria-labelledby="booking-title" className="relative overflow-hidden bg-sky-soft py-24 md:py-28">
       <div className="wrap">
         <SectionHead
           label="Онлайн-запись"
@@ -136,105 +138,115 @@ export function Booking() {
         />
 
         {site.demo && booking.mode === 'demo' && (
-          <div className="mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] bg-white/60 px-5 py-3 text-[14px] text-ink-2">
+          <p className="mt-10 flex flex-wrap items-center gap-3 text-[14px] text-ink-2">
             <span className="demo-tag">Тестовый режим</span>
             Заявки пока никуда не отправляются.
-          </div>
+          </p>
         )}
 
-        <form id="booking-form" onSubmit={submit} noValidate className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* ─── Шаг 1–3: услуга, дата, время ─── */}
-          <div className="card min-w-0 p-5 sm:p-8 lg:col-span-7 lg:p-10">
-            <Step n="01" title="Услуга">
-              <div className="relative">
-                <label htmlFor={`${uid}-service`} className="sr-only">Услуга</label>
-                <select id={`${uid}-service`} className="field pr-10 text-[16px] font-semibold" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-                  {bookingServices.map((s) => (
-                    <option key={s.id} value={s.id}>{s.title}</option>
-                  ))}
-                </select>
-                <ChevronDown size={18} strokeWidth={1.5} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden />
+        <form id="booking-form" onSubmit={submit} noValidate className="mt-8 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
+            {/* ─── Услуга: выкрасы на веере ─── */}
+            <Step n="01" title="Что делаем">
+              <div id={`${uid}-service`} role="radiogroup" aria-label="Услуга" className="scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-2 pt-1">
+                {bookingServices.map((s, i) => {
+                  const on = s.id === serviceId;
+                  const color = swatchOf(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setServiceId(s.id)}
+                      style={{ rotate: `${on ? 0 : (i % 2 ? 1.5 : -1.5)}deg` }}
+                      className={`flex w-[128px] flex-none flex-col overflow-hidden rounded-[10px] bg-white text-left shadow-[0_10px_24px_-16px_rgb(12_33_61/.5)] transition-[translate,rotate,box-shadow] duration-300 ${on ? '-translate-y-1.5 shadow-[0_0_0_2.5px_var(--color-ink),0_16px_30px_-16px_rgb(12_33_61/.6)]' : 'hover:-translate-y-1'}`}
+                    >
+                      <span className="relative block h-16" style={{ background: color }}>
+                        {on && <Check size={18} strokeWidth={3} className="absolute right-2 top-2 text-white drop-shadow" />}
+                      </span>
+                      <span className="block px-3 pb-3 pt-2">
+                        <span className="label block text-[9.5px]">№ {String(i + 1).padStart(2, '0')}</span>
+                        <span className="mt-0.5 block text-[13px] font-bold leading-tight">{s.title}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               {partId && partById[partId] && (
-                <div className="mt-4 flex items-center gap-3">
+                <p className="mt-3 flex items-center gap-2 text-[14px]">
                   <span className="label">Деталь</span>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-pink-soft py-1 pl-3 pr-1 text-[14px]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1">
                     {partById[partId].title}
-                    <button type="button" aria-label="Убрать деталь" onClick={() => setPartId(undefined)} className="grid h-8 w-8 place-items-center text-ink-2 hover:text-ink">
+                    <button type="button" aria-label="Убрать деталь" onClick={() => setPartId(undefined)} className="grid h-7 w-7 place-items-center text-ink-2 hover:text-ink">
                       <X size={14} />
                     </button>
                   </span>
-                </div>
+                </p>
               )}
             </Step>
 
-            <Step n="02" title="Дата" className="mt-10">
-              <div className="relative">
-                <div ref={stripRef} className="scrollbar-none flex snap-x gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label="Дата визита">
-                  {days.length === 0 &&
-                    Array.from({ length: 7 }).map((_, i) => <div key={i} className="h-[92px] w-[72px] flex-none animate-pulse rounded-[18px] bg-bg" />)}
-                  {days.map((d) => {
-                    const sel = d.date === date;
-                    const disabled = !d.open || d.free === 0;
-                    const day = fromISODate(d.date);
-                    return (
-                      <button
-                        key={d.date}
-                        type="button"
-                        role="radio"
-                        aria-checked={sel}
-                        aria-label={`${humanDate(d.date)}${disabled ? ', нет свободных окон' : `, свободно ${d.free}`}`}
-                        disabled={disabled}
-                        onClick={() => setDate(d.date)}
-                        className={`flex h-[92px] w-[72px] flex-none snap-start flex-col rounded-[18px] items-center justify-center gap-1 border transition-colors ${
-                          sel
-                            ? 'border-pink bg-pink text-white'
-                            : disabled
-                              ? 'cursor-not-allowed border-transparent bg-bg/60 text-ink-3/60'
-                              : 'border-line bg-surface-2 hover:border-pink'
-                        }`}
-                      >
-                        <span className={`label text-[10.5px] ${sel ? 'text-white' : ''}`}>{weekdayShort(d.date)}</span>
-                        <span className="num text-[24px] leading-none">{day.getDate()}</span>
-                        <span className={`text-[11px] ${sel ? 'text-white' : 'text-ink-3'}`}>
-                          {!d.open ? 'выходной' : d.free === 0 ? 'занято' : monthShort(d.date)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 hidden justify-end gap-2 sm:flex">
-                  <button type="button" onClick={() => scrollStrip(-1)} aria-label="Предыдущие даты" className="grid h-11 w-11 place-items-center rounded-full bg-bg hover:bg-pink-soft">
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button type="button" onClick={() => scrollStrip(1)} aria-label="Следующие даты" className="grid h-11 w-11 place-items-center rounded-full bg-bg hover:bg-pink-soft">
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
+            {/* ─── Даты: кляксы ─── */}
+            <Step n="02" title="Когда" className="mt-12">
+              <div ref={stripRef} className="scrollbar-none -mx-1 flex snap-x gap-1 overflow-x-auto px-1 py-2" role="radiogroup" aria-label="Дата визита">
+                {days.length === 0 && Array.from({ length: 7 }).map((_, i) => <div key={i} className="h-[84px] w-[78px] flex-none animate-pulse rounded-full bg-white/50" />)}
+                {days.map((d) => {
+                  const sel = d.date === date;
+                  const off = !d.open || d.free === 0;
+                  return (
+                    <button
+                      key={d.date}
+                      type="button"
+                      role="radio"
+                      aria-checked={sel}
+                      aria-label={`${humanDate(d.date)}${off ? ', нет свободных окон' : `, свободно ${d.free}`}`}
+                      disabled={off}
+                      onClick={() => setDate(d.date)}
+                      className={`group relative grid h-[96px] w-[80px] flex-none snap-start place-items-center transition-transform duration-300 ${off ? 'cursor-not-allowed' : 'hover:scale-105'} ${sel ? 'scale-110' : ''}`}
+                    >
+                      <svg viewBox="0 0 100 120" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+                        <path
+                          d={blob(d.date)}
+                          fill={sel ? 'var(--color-pink)' : off ? 'transparent' : '#fff'}
+                          stroke={off ? 'rgb(12 33 61 / .25)' : 'none'}
+                          strokeDasharray={off ? '4 5' : undefined}
+                          strokeWidth={2}
+                          className="transition-[fill] duration-300"
+                        />
+                        {sel && <path d="M58 88 C58 100 56 106 56 112 a5 5 0 0 0 10 0 C66 106 64 100 64 88 Z" fill="var(--color-pink)" />}
+                      </svg>
+                      <span className={`relative -mt-3 flex flex-col items-center leading-none ${sel ? 'text-white' : off ? 'text-ink-3/60' : 'text-ink'}`}>
+                        <span className="label text-[10px] text-inherit opacity-80">{weekdayShort(d.date)}</span>
+                        <span className="num mt-1 text-[24px]">{fromISODate(d.date).getDate()}</span>
+                        <span className="mt-1 text-[10.5px] opacity-75">{!d.open ? 'выходной' : d.free === 0 ? 'занято' : monthShort(d.date)}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-1 hidden justify-end gap-2 sm:flex">
+                <button type="button" onClick={() => scrollStrip(-1)} aria-label="Предыдущие даты" className="grid h-10 w-10 place-items-center rounded-full bg-white/70 hover:bg-white">
+                  <ChevronLeft size={16} />
+                </button>
+                <button type="button" onClick={() => scrollStrip(1)} aria-label="Следующие даты" className="grid h-10 w-10 place-items-center rounded-full bg-white/70 hover:bg-white">
+                  <ChevronRight size={16} />
+                </button>
               </div>
             </Step>
 
-            <Step
-              n="03"
-              title="Время"
-              className="mt-8"
-              aside={
-                <span className="flex flex-wrap gap-x-4 gap-y-1">
-                  <Key className="border-line-2" label="свободно" />
-                  <Key className="border-line bg-[repeating-linear-gradient(135deg,transparent_0_3px,color-mix(in_srgb,var(--color-ink)_12%,transparent)_3px_4px)]" label="занято" />
-                  <Key className="border-pink bg-pink" label="выбрано" />
-                </span>
-              }
-            >
-              {date && <p className="mb-4 text-[15px] text-ink-2">
-                {humanDate(date)} · <span className="text-ink">{freeCount ? `свободно ${freeCount}` : 'свободных окон нет'}</span>
-              </p>}
-              <div id={`${uid}-slot`} tabIndex={-1} role="radiogroup" aria-label="Время визита" className="grid grid-cols-3 gap-2 outline-none sm:grid-cols-4 md:grid-cols-6">
-                {!slots &&
-                  Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-full bg-bg" />)}
-                {slots?.map((s) => {
+            {/* ─── Время: полоски выкраса от утреннего голубого к вечернему пурпуру ─── */}
+            <Step n="03" title="Во сколько" className="mt-10">
+              {date && (
+                <p className="mb-4 text-[15px] text-ink-2">
+                  {humanDate(date)} · <span className="text-ink">{freeCount ? `свободно ${freeCount}` : 'свободных окон нет'}</span>
+                </p>
+              )}
+              <div id={`${uid}-slot`} tabIndex={-1} role="radiogroup" aria-label="Время визита" className="grid grid-cols-4 gap-2 outline-none sm:grid-cols-6">
+                {!slots && Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-[76px] animate-pulse rounded-[8px] bg-white/50" />)}
+                {slots?.map((s, i) => {
                   const sel = s.time === time;
                   const off = s.status !== 'free';
+                  const t = slots.length > 1 ? i / (slots.length - 1) : 0;
                   return (
                     <button
                       key={s.time}
@@ -247,17 +259,19 @@ export function Booking() {
                         setTime(s.time);
                         setErrors((e) => ({ ...e, slot: undefined }));
                       }}
-                      className={`num h-12 rounded-full border text-[15px] transition-colors ${
-                        sel
-                          ? 'border-pink bg-pink text-white'
-                          : s.status === 'busy'
-                            ? 'cursor-not-allowed border-transparent bg-[repeating-linear-gradient(135deg,transparent_0_5px,color-mix(in_srgb,var(--color-ink)_7%,transparent)_5px_6px)] text-ink-3/70 line-through'
-                            : s.status === 'past'
-                              ? 'cursor-not-allowed border-line/60 text-ink-3/40'
-                              : 'border-line bg-surface-2 hover:border-pink hover:text-pink'
+                      className={`flex h-[76px] flex-col overflow-hidden rounded-[8px] bg-white text-left transition-[translate,box-shadow] duration-300 ${
+                        off ? 'cursor-not-allowed opacity-45' : sel ? '-translate-y-1 shadow-[0_0_0_2.5px_var(--color-ink),0_12px_22px_-12px_rgb(12_33_61/.6)]' : 'hover:-translate-y-0.5'
                       }`}
                     >
-                      {s.time}
+                      <span
+                        className="block flex-1"
+                        style={{
+                          background: off
+                            ? 'repeating-linear-gradient(135deg, #dfe7ef 0 5px, #eef3f8 5px 10px)'
+                            : `color-mix(in oklab, var(--color-pink) ${Math.round(t * 100)}%, var(--color-sky-hi))`,
+                        }}
+                      />
+                      <span className={`num block px-2 py-1.5 text-[14px] ${s.status === 'busy' ? 'text-ink-3 line-through' : ''}`}>{s.time}</span>
                     </button>
                   );
                 })}
@@ -266,58 +280,56 @@ export function Booking() {
             </Step>
           </div>
 
-          {/* ─── Шаг 4: контакты ─── */}
-          <div className="card relative min-w-0 p-5 sm:p-8 lg:col-span-5 lg:p-10">
-            <AnimatePresence mode="wait" initial={false}>
-              {done ? (
-                <motion.div key="done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease }} role="status">
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-pink-soft text-pink">
-                    <Check size={24} strokeWidth={1.5} />
-                  </span>
-                  {done.mode === 'demo' ? (
-                    <>
-                      <h3 className="h3 mt-8 text-[30px]">Тестовая заявка сформирована</h3>
-                      <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
-                        Это демо-режим: заявка <strong className="font-medium text-ink">не отправлена</strong> в мастерскую. Окно отмечено занятым только в вашем браузере. В рабочей версии мастер получит заявку в Telegram и перезвонит.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <h3 className="h3 mt-8 text-[30px]">Заявка №{done.id} отправлена</h3>
-                      <p className="mt-4 text-[15px] leading-relaxed text-ink-2">
-                        Это ещё <strong className="font-medium text-ink">не подтверждённая запись</strong>: окно держим за вами, пока мастер не подтвердит время. Мы позвоним на номер <span className="num whitespace-nowrap text-ink">{done.phone}</span>.
-                      </p>
-                      {done.telegramLink && (
-                        <>
+          {/* ─── Заказ-наряд ─── */}
+          <div className="relative min-w-0 lg:col-span-5">
+            <span aria-hidden className="tape absolute -top-3 left-1/2 z-10 h-7 w-28 -translate-x-1/2 -rotate-2" />
+            <div className="relative rotate-[0.6deg] bg-white p-6 shadow-[0_24px_50px_-30px_rgb(12_33_61/.55)] sm:p-8 [clip-path:polygon(0_0,100%_0,100%_calc(100%-14px),96%_100%,91%_calc(100%-10px),85%_100%,78%_calc(100%-12px),70%_100%,62%_calc(100%-9px),53%_100%,45%_calc(100%-12px),36%_100%,28%_calc(100%-10px),19%_100%,11%_calc(100%-12px),4%_100%,0_calc(100%-10px))]">
+              <AnimatePresence mode="wait" initial={false}>
+                {done ? (
+                  <motion.div key="done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease }} role="status" className="pb-4">
+                    <p className="label label-pink">Принято в работу</p>
+                    {done.mode === 'demo' ? (
+                      <>
+                        <h3 className="h3 mt-3 text-[28px]">Тестовая заявка готова</h3>
+                        <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
+                          Это демо: заявка <strong className="font-semibold text-ink">не отправлена</strong> в мастерскую. В рабочей версии мастер получит её в Telegram и перезвонит.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="h3 mt-3 text-[28px]">Заявка №{done.id} отправлена</h3>
+                        <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
+                          Окно держим за вами, пока мастер не подтвердит время. Позвоним на <span className="num whitespace-nowrap text-ink">{done.phone}</span>.
+                        </p>
+                        {done.telegramLink && (
                           <a href={done.telegramLink} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6 w-full">
-                            <Send size={17} strokeWidth={1.75} /> Получать статус в Telegram
+                            <Send size={17} strokeWidth={1.75} /> Статус в Telegram
                           </a>
-                          <p className="mt-3 text-[13px] text-ink-3">Подтверждение придёт в Telegram, как только мастер его нажмёт.</p>
-                        </>
-                      )}
-                    </>
-                  )}
-                  <dl className="mt-8 border-t border-line text-[15px]">
-                    <Row k="Номер" v={done.mode === 'live' ? `№${done.id}` : done.id} mono />
-                    <Row k="Когда" v={`${humanDate(done.date)}, ${done.time}`} />
-                    <Row k="Услуга" v={done.service} />
-                    {done.part && <Row k="Деталь" v={done.part} />}
-                  </dl>
-                  <button type="button" onClick={() => setDone(null)} className="btn btn-ghost mt-8 w-full">
-                    Новая запись
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <Step n="04" title="Контакты">
-                    <div className="grid gap-2">
+                        )}
+                      </>
+                    )}
+                    <Ticket rows={[
+                      ['Номер', done.mode === 'live' ? `№${done.id}` : done.id],
+                      ['Когда', `${humanDate(done.date)}, ${done.time}`],
+                      ['Работа', done.service],
+                      ...(done.part ? [['Деталь', done.part] as [string, string]] : []),
+                    ]} />
+                    <button type="button" onClick={() => setDone(null)} className="btn btn-ghost mt-6 w-full">Новая запись</button>
+                  </motion.div>
+                ) : (
+                  <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pb-4">
+                    <div className="flex items-baseline justify-between">
+                      <p className="h3 text-[22px]">Заказ-наряд</p>
+                      <span className="label label-pink num">04</span>
+                    </div>
+                    <div className="mt-2 grid gap-1">
                       <Field id={`${uid}-name`} label="Имя" error={errors.name}>
-                        <input id={`${uid}-name`} className="field" autoComplete="given-name" value={form.name} onChange={(e) => set('name', e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-name-err` : undefined} />
+                        <input id={`${uid}-name`} className="line-field" autoComplete="given-name" value={form.name} onChange={(e) => set('name', e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${uid}-name-err` : undefined} />
                       </Field>
                       <Field id={`${uid}-phone`} label="Телефон" error={errors.phone}>
                         <input
                           id={`${uid}-phone`}
-                          className="field num"
+                          className="line-field num"
                           type="tel"
                           inputMode="tel"
                           autoComplete="tel"
@@ -328,11 +340,11 @@ export function Booking() {
                           aria-describedby={errors.phone ? `${uid}-phone-err` : undefined}
                         />
                       </Field>
-                      <Field id={`${uid}-car`} label="Марка и модель" error={errors.car}>
-                        <input id={`${uid}-car`} className="field" placeholder="Например, Kia Rio 2019" value={form.car} onChange={(e) => set('car', e.target.value)} aria-invalid={!!errors.car} aria-describedby={errors.car ? `${uid}-car-err` : undefined} />
+                      <Field id={`${uid}-car`} label="Машина" error={errors.car}>
+                        <input id={`${uid}-car`} className="line-field" placeholder="Kia Rio 2019" value={form.car} onChange={(e) => set('car', e.target.value)} aria-invalid={!!errors.car} aria-describedby={errors.car ? `${uid}-car-err` : undefined} />
                       </Field>
                       <Field id={`${uid}-comment`} label="Что красим" hint="необязательно">
-                        <input id={`${uid}-comment`} className="field" placeholder="Например: бампер и крыло" value={form.comment} onChange={(e) => set('comment', e.target.value)} />
+                        <input id={`${uid}-comment`} className="line-field" placeholder="бампер и крыло" value={form.comment} onChange={(e) => set('comment', e.target.value)} />
                       </Field>
                       {/* Ловушка для спам-ботов: люди это поле не видят и не заполняют */}
                       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -340,7 +352,12 @@ export function Booking() {
                       </div>
                     </div>
 
-                    <label className="mt-6 flex cursor-pointer items-start gap-3 text-[13.5px] leading-snug text-ink-2">
+                    <Ticket rows={[
+                      ['Работа', svc?.title ?? '—'],
+                      ['Когда', date && time ? `${humanDate(date)}, ${time}` : 'выберите дату и время'],
+                    ]} />
+
+                    <label className="mt-5 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-ink-2">
                       <input
                         id={`${uid}-consent`}
                         type="checkbox"
@@ -350,34 +367,13 @@ export function Booking() {
                         className="mt-0.5 h-5 w-5 flex-none cursor-pointer appearance-none rounded-md border border-line-2 bg-transparent bg-center bg-no-repeat checked:border-pink checked:bg-pink checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22M3.5%208.5l3%203%206-7%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%221.8%22/%3E%3C/svg%3E')]"
                       />
                       <span>
-                        Согласен на обработку персональных данных согласно{' '}
-                        <a href="privacy.html" target="_blank" className="text-ink underline decoration-line-2 underline-offset-4 hover:decoration-pink">
-                          политике конфиденциальности
-                        </a>
+                        Согласен на обработку персональных данных по{' '}
+                        <a href="privacy.html" target="_blank" className="text-ink underline decoration-line-2 underline-offset-4 hover:decoration-pink">политике конфиденциальности</a>
                       </span>
                     </label>
                     {errors.consent && <p className="mt-2 text-[13px] text-pink">{errors.consent}</p>}
 
-                    {/* Итог */}
-                    <div className="mt-8 border-t border-line pt-5">
-                      <p className="label">Ваша запись</p>
-                      <p className="mt-2 text-[16px]">
-                        {date && time ? (
-                          <>
-                            <span className="text-ink">{humanDate(date)}, {time}</span>
-                            <span className="text-ink-2"> · {bookingServices.find((s) => s.id === serviceId)?.title}</span>
-                          </>
-                        ) : (
-                          <span className="text-ink-3">Выберите дату и время</span>
-                        )}
-                      </p>
-                    </div>
-
-                    {serverError && (
-                      <p className="mt-5 rounded-[14px] bg-pink-soft px-4 py-3 text-[14px]" role="alert">
-                        {serverError}
-                      </p>
-                    )}
+                    {serverError && <p className="mt-5 rounded-[12px] bg-pink-soft px-4 py-3 text-[14px]" role="alert">{serverError}</p>}
 
                     <button type="submit" disabled={sending} className="btn btn-primary mt-6 w-full">
                       {sending ? (
@@ -391,17 +387,17 @@ export function Booking() {
                       )}
                     </button>
                     {tgLink && (
-                      <a href={tgLink} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-3 w-full">
-                        <Send size={17} strokeWidth={1.75} /> Записаться через Telegram
+                      <a href={tgLink} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-2 w-full">
+                        <Send size={17} strokeWidth={1.75} /> Через Telegram
                       </a>
                     )}
                     <p className="mt-4 text-center text-[13px] text-ink-3">
                       Или позвоните: <a href={site.contacts.phoneHref} className="num text-ink-2 hover:text-ink">{site.contacts.phone}</a>
                     </p>
-                  </Step>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </form>
       </div>
@@ -409,52 +405,66 @@ export function Booking() {
   );
 }
 
-function Step({ n, title, children, className = '', aside }: { n: string; title: string; children: React.ReactNode; className?: string; aside?: React.ReactNode }) {
+/** Цвет выкраса для услуги */
+const swatchOf = (id: string) => services.find((s) => s.id === id)?.swatch ?? 'var(--color-navy)';
+
+/** Клякса для даты: своя форма у каждого дня, но всегда одинаковая */
+function blob(seed: string) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const R = () => ((h = (h * 16807) % 2147483647) / 2147483647);
+  const n = 9;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const r = 40 + R() * 9;
+    return [50 + Math.cos(a) * r, 54 + Math.sin(a) * r * 1.05];
+  });
+  // Гладкая замкнутая кривая через точки
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d + 'Z';
+}
+
+function Step({ n, title, children, className = '' }: { n: string; title: string; children: React.ReactNode; className?: string }) {
   return (
     <fieldset className={`min-w-0 ${className}`}>
-      <legend className="mb-5 flex w-full flex-wrap items-center justify-between gap-3">
-        <span className="flex items-center gap-3">
-          <span className="label label-pink num">{n}</span>
-          <span className="h3 text-[20px]">{title}</span>
-        </span>
-        {aside}
+      <legend className="mb-4 flex items-baseline gap-3">
+        <span className="label label-pink num">{n}</span>
+        <span className="h3 text-[22px]">{title}</span>
       </legend>
       {children}
     </fieldset>
   );
 }
 
-function Key({ className, label }: { className: string; label: string }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className={`h-3 w-3 rounded-full border ${className}`} aria-hidden />
-      <span className="label text-[10.5px]">{label}</span>
-    </span>
-  );
-}
-
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="label flex justify-between pt-3">
+      <label htmlFor={id} className="label flex justify-between pt-4">
         <span>{label}</span>
         {hint && <span className="normal-case tracking-normal">{hint}</span>}
       </label>
       {children}
-      {error && (
-        <p id={`${id}-err`} className="mt-2 text-[13px] text-pink">
-          {error}
-        </p>
-      )}
+      {error && <p id={`${id}-err`} className="mt-1.5 text-[13px] text-pink">{error}</p>}
     </div>
   );
 }
 
-function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
+/** Этикетка колеровки: итог записи моноширинным шрифтом, как на банке */
+function Ticket({ rows }: { rows: [string, string][] }) {
   return (
-    <div className="flex justify-between gap-6 border-b border-line py-3">
-      <dt className="text-ink-3">{k}</dt>
-      <dd className={`text-right ${mono ? 'num' : ''}`}>{v}</dd>
-    </div>
+    <dl className="mt-6 rounded-[6px] border-2 border-dashed border-ink/20 bg-bg/50 px-4 py-3 font-mono text-[12.5px]">
+      {rows.map(([k, v]) => (
+        <div key={k} className="flex justify-between gap-4 py-1">
+          <dt className="uppercase tracking-[0.08em] text-ink-3">{k}</dt>
+          <dd className="text-right text-ink">{v}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

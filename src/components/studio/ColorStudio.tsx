@@ -6,11 +6,11 @@ import { site } from '@brand/site';
 import { fromRub, plural } from '../../lib/format';
 import { requestBooking } from '../../lib/intent';
 import { SectionHead } from '../ui/SectionHead';
-import { crease, glass, handles, headlight, mirror, panels, sweep, taillight, VIEW_BOX, wheels } from './car';
+import { crease, paintEdge, VIEW_BOX, views } from './car';
 
 /** Заводской цвет машины до «примерки» */
 const BASE = '#d9e2ec';
-const ids = panels.map((p) => p.id);
+const ids = parts.map((p) => p.id);
 
 export function ColorStudio() {
   const reduce = useReducedMotion();
@@ -21,6 +21,8 @@ export function ColorStudio() {
   /** Номер прохода: каждый новый проход перезапускает анимацию */
   const [pass, setPass] = useState(1);
   const [hover, setHover] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<(typeof views)[number]['id']>('side');
+  const view = views.find((v) => v.id === viewId)!;
 
   const target = (id: string) => (selected.has(id) ? paint.hex : BASE);
   const repaint = () => setPass((x) => x + 1);
@@ -64,80 +66,115 @@ export function ColorStudio() {
               ))}
             </div>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-[28%] bg-[repeating-linear-gradient(90deg,rgb(47_147_224/0.12)_0_2px,transparent_2px_22px),repeating-linear-gradient(0deg,rgb(47_147_224/0.1)_0_2px,transparent_2px_22px)] [mask-image:linear-gradient(transparent,black_40%)]" />
-            <p className="label absolute left-5 top-10 md:left-7">Камера № 1 · {paint.code}</p>
+            <div className="relative flex flex-wrap items-center justify-between gap-3 px-5 pt-10 md:px-7">
+              <p className="label">Камера № 1 · {paint.code}</p>
+              <div role="tablist" aria-label="Проекция" className="flex gap-1 rounded-full bg-white/80 p-1 shadow-[inset_0_0_0_1px_rgb(12_33_61/.08)]">
+                {views.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={v.id === viewId}
+                    onClick={() => setViewId(v.id)}
+                    className={`min-h-8 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${v.id === viewId ? 'bg-navy text-white' : 'text-ink-2 hover:text-ink'}`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <div className="flex flex-1 items-center pt-14 lg:pt-6"><svg viewBox={VIEW_BOX} className="relative block w-full px-2 md:px-6" role="img" aria-label={`Машина: отмеченные детали в цвете ${paint.name}`}>
-              <defs>
-                <linearGradient id="car-shade" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="244">
-                  <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-                  <stop offset="0.45" stopColor="#fff" stopOpacity="0.08" />
-                  <stop offset="0.62" stopColor="#000" stopOpacity="0" />
-                  <stop offset="1" stopColor="#000" stopOpacity="0.28" />
-                </linearGradient>
-                <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#35557d" />
-                  <stop offset="1" stopColor="#0c213d" />
-                </linearGradient>
-                <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="320">
-                  <motion.path
-                    key={maskId}
-                    d={sweep}
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth={96}
-                    strokeLinejoin="round"
-                    filter="url(#spray)"
-                    initial={{ pathLength: reduce ? 1 : 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: reduce ? 0 : 1.4, ease: [0.5, 0, 0.4, 1] }}
-                    onAnimationComplete={dried}
-                  />
-                </mask>
-              </defs>
-
-              <ellipse cx="452" cy="284" rx="410" ry="10" fill="#0c213d" opacity="0.18" />
-
-              {/* Детали кузова */}
-              {panels.map((p) => (
-                <g
-                  key={p.id}
-                  onClick={() => toggle(p.id)}
-                  onPointerEnter={() => setHover(p.id)}
-                  onPointerLeave={() => setHover((h) => (h === p.id ? null : h))}
-                  className="cursor-pointer"
+            <div className="flex flex-1 items-center pt-4 lg:pt-2">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.svg
+                  key={view.id}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.25 }}
+                  viewBox={VIEW_BOX}
+                  className="relative block w-full px-2 md:px-6"
+                  role="img"
+                  aria-label={`Машина, вид ${view.label.toLowerCase()}: отмеченные детали в цвете ${paint.name}`}
                 >
-                  <path d={p.d} fill={shown[p.id]} />
-                  {pending.includes(p.id) && <path d={p.d} fill={target(p.id)} mask={`url(#${maskId})`} />}
-                  <path d={p.d} fill="url(#car-shade)" />
-                  <path d={p.d} fill={hover === p.id ? 'rgb(255 255 255 / .22)' : 'transparent'} stroke="#0c213d" strokeOpacity={0.28} strokeWidth={1.6} strokeLinejoin="round" />
-                </g>
-              ))}
-              <path d={crease} stroke="#fff" strokeOpacity="0.45" strokeWidth="3" fill="none" pointerEvents="none" />
-              {hover && <path d={panels.find((p) => p.id === hover)!.d} fill="none" stroke="var(--color-pink)" strokeWidth={3} strokeLinejoin="round" pointerEvents="none" />}
+                  <defs>
+                    <linearGradient id="car-shade" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="290">
+                      <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+                      <stop offset="0.45" stopColor="#fff" stopOpacity="0.08" />
+                      <stop offset="0.62" stopColor="#000" stopOpacity="0" />
+                      <stop offset="1" stopColor="#000" stopOpacity="0.28" />
+                    </linearGradient>
+                    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stopColor="#35557d" />
+                      <stop offset="1" stopColor="#0c213d" />
+                    </linearGradient>
+                    <mask id={maskId} maskUnits="userSpaceOnUse" x="-2000" y="0" width="4000" height="400">
+                      <motion.path
+                        key={maskId}
+                        d={paintEdge}
+                        fill="#fff"
+                        initial={{ x: reduce ? 960 : 0 }}
+                        animate={{ x: 960 }}
+                        transition={{ duration: reduce ? 0 : 1.1, ease: [0.45, 0, 0.35, 1] }}
+                        onAnimationComplete={dried}
+                      />
+                    </mask>
+                  </defs>
 
-              {/* Стёкла и детали: нажатия на них не выбирают ничего лишнего */}
-              {glass.map((d) => (
-                <path key={d} d={d} fill="url(#glass)" />
-              ))}
-              <path d="M470 90 L420 136 L440 136 L494 88 Z" fill="#fff" opacity="0.14" pointerEvents="none" />
-              <path d={mirror} fill="#0c213d" />
-              {handles.map((h) => (
-                <rect key={h.x} x={h.x} y={h.y} width="30" height="6" rx="3" fill="#0c213d" opacity="0.45" pointerEvents="none" />
-              ))}
-              <path d={headlight} fill="#fff" stroke="#0c213d" strokeOpacity="0.35" pointerEvents="none" />
-              <path d={taillight} fill="var(--color-pink)" pointerEvents="none" />
-
-              {wheels.map((w) => (
-                <g key={w.cx}>
-                  <circle cx={w.cx} cy={w.cy} r="44" fill="#13223a" />
-                  <circle cx={w.cx} cy={w.cy} r="29" fill="#cdd7e2" />
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <rect key={i} x={w.cx - 3.5} y={w.cy - 27} width="7" height="25" rx="3" fill="#8794a5" transform={`rotate(${i * 72} ${w.cx} ${w.cy})`} />
+                  <ellipse cx={view.shadow.cx} cy={view.shadow.cy} rx={view.shadow.rx} ry="10" fill="#0c213d" opacity="0.18" />
+                  <g transform={view.transform}>
+                  {view.tires.map((d) => (
+                    <path key={d} d={d} fill="#13223a" />
                   ))}
-                  <circle cx={w.cx} cy={w.cy} r="7" fill="#13223a" />
-                </g>
-              ))}
-            </svg></div>
+
+                  {/* Детали кузова */}
+                  {view.panels.map((p, k) => (
+                    <g
+                      key={k}
+                      onClick={() => toggle(p.id)}
+                      onPointerEnter={() => setHover(p.id)}
+                      onPointerLeave={() => setHover((h) => (h === p.id ? null : h))}
+                      className="cursor-pointer"
+                      fillRule="evenodd"
+                    >
+                      <path d={p.d} fill={shown[p.id]} />
+                      {pending.includes(p.id) && <path d={p.d} fill={target(p.id)} mask={`url(#${maskId})`} />}
+                      <path d={p.d} fill="url(#car-shade)" />
+                      <path d={p.d} fill={hover === p.id ? 'rgb(255 255 255 / .22)' : 'transparent'} stroke="#0c213d" strokeOpacity={0.28} strokeWidth={1.6} strokeLinejoin="round" />
+                    </g>
+                  ))}
+                  {view.id === 'side' && <path d={crease} stroke="#fff" strokeOpacity="0.45" strokeWidth="3" fill="none" pointerEvents="none" />}
+                  {view.panels
+                    .filter((p) => p.id === hover)
+                    .map((p, k) => (
+                      <path key={k} d={p.d} fillRule="evenodd" fill="none" stroke="var(--color-pink)" strokeWidth={3} strokeLinejoin="round" pointerEvents="none" />
+                    ))}
+
+                  {/* Стёкла и зеркала: нажатия на них не выбирают ничего лишнего */}
+                  {view.glass.map((d) => (
+                    <path key={d} d={d} fill="url(#glass)" />
+                  ))}
+                  {view.blockers.map((d) => (
+                    <path key={d} d={d} fill="#0c213d" />
+                  ))}
+                  {view.deco.map((x) => (
+                    <path key={x.d} d={x.d} fill={x.fill} opacity={x.opacity} stroke={x.fill === '#fff' ? '#0c213d' : undefined} strokeOpacity={0.3} pointerEvents="none" />
+                  ))}
+
+                  {view.wheels.map((w) => (
+                    <g key={w.cx}>
+                      <circle cx={w.cx} cy={w.cy} r="44" fill="#13223a" />
+                      <circle cx={w.cx} cy={w.cy} r="29" fill="#cdd7e2" />
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <rect key={i} x={w.cx - 3.5} y={w.cy - 27} width="7" height="25" rx="3" fill="#8794a5" transform={`rotate(${i * 72} ${w.cx} ${w.cy})`} />
+                      ))}
+                      <circle cx={w.cx} cy={w.cy} r="7" fill="#13223a" />
+                    </g>
+                  ))}
+                  </g>
+                </motion.svg>
+              </AnimatePresence>
+            </div>
             <p className="relative px-5 pb-5 pt-2 text-[13.5px] text-ink-3 md:px-7">Нажмите на деталь, чтобы отметить или снять её.</p>
           </div>
 

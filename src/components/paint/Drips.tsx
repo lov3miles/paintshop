@@ -37,7 +37,7 @@ type Drip = { x: number; w: number; len: number; delay: number; dur: number; dro
  * Подтёки краски: полоса сверху и стекающие вниз капли.
  * Ширина считается в реальных пикселях — капли не растягиваются на широких экранах.
  */
-export function Drips({ color, band = 18, maxLen = 120, density = 9, seed = 7, className = '', falling = true, gloss = true, play }: Props) {
+export function Drips({ color, band = 18, maxLen = 120, density = 9, seed = 7, className = '', falling = false, gloss = true, play }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const [w, setW] = useState(0);
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });

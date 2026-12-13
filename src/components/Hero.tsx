@@ -34,8 +34,8 @@ export function Hero() {
     <section id="top" ref={ref} aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#d3ebfc_0%,#e2f1fc_55%,#cde8fb_100%)] pb-16 pt-[calc(var(--header-h)+24px)] md:pb-20 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center">
       {/* Пятна краски на фоне */}
       <div aria-hidden className="absolute inset-0 -z-20">
-        <div className="absolute -left-[12%] top-[2%] h-[52vw] w-[52vw] rounded-full bg-sky-hi/45 blur-[110px]" />
-        <div className="absolute -right-[10%] bottom-[-14%] h-[40vw] w-[40vw] rounded-full bg-pink-soft/80 blur-[110px]" />
+        {/* Мягкие пятна — градиентами, без фильтра размытия: телефону так легче */}
+        <div className="absolute inset-0 bg-[radial-gradient(55vw_45vw_at_8%_18%,rgb(114_192_245/0.5),transparent_70%),radial-gradient(45vw_40vw_at_95%_100%,rgb(232_220_253/0.9),transparent_70%)]" />
       </div>
       <div className="absolute inset-0 -z-10">
         <SprayCanvas area={ref} onUse={onUse} />
@@ -97,7 +97,7 @@ export function Hero() {
             <div className="relative aspect-[4/5] overflow-hidden rounded-[40px] bg-sky-soft shadow-[0_40px_80px_-40px_rgb(12_33_61/0.45)]">
               <Picture name="spray-bumper" priority sizes="(min-width:1024px) 34vw, 80vw" className="block h-full" imgClassName="h-full w-full object-cover" />
               <div className="absolute inset-x-0 top-0">
-                <Drips color="var(--color-pink)" band={24} maxLen={140} density={11} seed={3} />
+                <Drips color="var(--color-pink)" band={24} maxLen={140} density={11} seed={3} falling={false} />
               </div>
             </div>
 

@@ -18,8 +18,11 @@ export function SprayCanvas({ area, onUse }: { area: RefObject<HTMLElement | nul
     if (!ctx) return;
 
     let dpr = 1;
+    // На телефоне холст в обычном разрешении: брызги выглядят так же, а работы втрое меньше
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    let frame = 0;
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = coarse ? 1 : Math.min(2, window.devicePixelRatio || 1);
       const r = canvas.getBoundingClientRect();
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
@@ -64,20 +67,25 @@ export function SprayCanvas({ area, onUse }: { area: RefObject<HTMLElement | nul
 
     const tick = (t: number) => {
       // Медленное «высыхание»: краска растворяется
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,0.012)';
-      ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-      ctx.globalCompositeOperation = 'source-over';
+      // (раз в три кадра — глазу не видно, а телефону легче)
+      if (++frame % 3 === 0) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,0.036)';
+        ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        ctx.globalCompositeOperation = 'source-over';
+      }
       if (down) {
         // Заполняем путь между кадрами, чтобы линия была непрерывной
         const dist = Math.hypot(x - px, y - py);
-        const steps = Math.min(40, Math.max(1, Math.ceil(dist / 8)));
+        const steps = Math.min(coarse ? 12 : 40, Math.max(1, Math.ceil(dist / (coarse ? 14 : 8))));
         for (let i = 1; i <= steps; i++) puff(px + ((x - px) * i) / steps, py + ((y - py) * i) / steps, 1 / Math.sqrt(steps));
         px = x;
         py = y;
         idleSince = t;
       }
-      if (down || t - idleSince < 9000) raf = requestAnimationFrame(tick);
+      // Первый экран ушёл из вида — краску сразу убираем и не тратим кадры
+      const gone = canvas.getBoundingClientRect().bottom < 0;
+      if (!gone && (down || t - idleSince < 9000)) raf = requestAnimationFrame(tick);
       else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         raf = 0;
@@ -128,7 +136,13 @@ export function SprayCanvas({ area, onUse }: { area: RefObject<HTMLElement | nul
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (down && e.touches[0]) [x, y] = touchAt(e.touches[0]);
+      if (!down || !e.touches[0]) return;
+      // Началась заливка синим — баллончик убираем, чтобы переход шёл плавно
+      if (window.scrollY > 0 && canvas.getBoundingClientRect().bottom <= window.innerHeight + 2) {
+        down = false;
+        return;
+      }
+      [x, y] = touchAt(e.touches[0]);
     };
     host.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
