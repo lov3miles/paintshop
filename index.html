@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>%BRAND_TITLE%</title>
+    <meta name="description" content="%BRAND_DESCRIPTION%" />
+    <meta name="theme-color" content="%BRAND_THEME_COLOR%" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="%BRAND_SHARE_TITLE%" />
+    <meta property="og:description" content="%BRAND_SHARE_DESCRIPTION%" />
+    <meta property="og:image" content="media/spray-bumper-1280.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" type="image/avif"
+      imagesrcset="media/spray-bumper-640.avif 640w, media/spray-bumper-1280.avif 1280w, media/spray-bumper-2000.avif 2000w"
+      imagesizes="(min-width: 1024px) 40vw, 90vw" fetchpriority="high" />
+    <!-- Структурированные данные: собираются из brand/site.ts при сборке -->
+    <script type="application/ld+json">%BRAND_JSONLD%</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

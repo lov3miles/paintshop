@@ -1,0 +1,38 @@
+/*
+ * Внешний вид бренда: шрифты и цвета.
+ * Для новой мастерской меняются только значения ниже — вёрстка подхватит их сама.
+ *   bg / surface — фоны, line — линии, ink — текст (1 ярче, 3 тусклее),
+ *   pink — главный акцент (кнопки, краска; сейчас пурпурный), sky — второй акцент (голубая краска, подписи).
+ *   Шрифты: display — заголовки, sans — текст, mono — коды цветов и подписи.
+ */
+@import '@fontsource-variable/unbounded/index.css';
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource/ibm-plex-mono/cyrillic-500.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+@theme {
+  --color-bg: #e2f1fc;
+  --color-bg-2: #cbe6fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f8fe;
+  --color-line: rgb(12 33 61 / 0.1);
+  --color-line-2: rgb(12 33 61 / 0.2);
+  --color-ink: #0c213d;
+  --color-ink-2: #3b5373;
+  --color-ink-3: #4d6585;
+  --color-pink: #7b2fd0;
+  --color-pink-hi: #a46cf2;
+  --color-pink-soft: #e8dcfd;
+  --color-pink-deep: #5a1ea3;
+  --color-sky: #2f93e0;
+  --color-sky-hi: #72c0f5;
+  --color-sky-soft: #b3dbf8;
+  --color-navy: #0c213d;
+  --color-tape: #f4e9bd;
+
+  --font-display: 'Unbounded Variable', 'Manrope Variable', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
