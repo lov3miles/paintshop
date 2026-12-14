@@ -41,7 +41,7 @@ export const site = {
   demo: true,
   city: 'Москва',
   /** Адрес сайта — для ссылок из ботов (политика конфиденциальности, «открыть сайт») */
-  url: 'https://popkin1233.github.io/paintshop/',
+  url: 'https://lov3miles.github.io/paintshop/',
   contacts: {
     phone: '+7 900 000-00-00',
     phoneHref: 'tel:+79000000000',
