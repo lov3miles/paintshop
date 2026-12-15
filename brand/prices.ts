@@ -8,7 +8,7 @@ export type PriceItem = { name: string; price: number; exact?: boolean; unit?: s
 export type PriceGroup = { id: string; code: string; title: string; swatch: string; items: PriceItem[] };
 
 export const priceNote =
-  'Цены ориентировочные. Точную стоимость назовём после осмотра — и зафиксируем до начала работ.';
+  'Цены ориентировочные. Точную стоимость назовём после осмотра — и зафиксируем до начала работ.';
 
 export const priceGroups: PriceGroup[] = [
   {
@@ -33,8 +33,8 @@ export const priceGroups: PriceGroup[] = [
     title: 'Кузов целиком',
     swatch: '#2a86d6',
     items: [
-      { name: 'Полная покраска в тот же цвет', price: 120000 },
-      { name: 'Смена цвета с проёмами', price: 180000 },
+      { name: 'Полная покраска в тот же цвет', price: 120000 },
+      { name: 'Смена цвета с проёмами', price: 180000 },
       { name: 'Перламутр, хамелеон, кэнди', price: 220000 },
       { name: 'Контрастная крыша', price: 15000 },
     ],
@@ -45,16 +45,16 @@ export const priceGroups: PriceGroup[] = [
     title: 'Локальный ремонт',
     swatch: '#f2d635',
     items: [
-      { name: 'Скол или царапина', price: 3500 },
+      { name: 'Скол или царапина', price: 3500 },
       { name: 'Потёртость бампера', price: 4500 },
-      { name: 'Ремонт пластика с покраской', price: 6000 },
-      { name: 'Подбор цвета по коду', price: 1500, exact: true },
+      { name: 'Ремонт пластика с покраской', price: 6000 },
+      { name: 'Подбор цвета по коду', price: 1500, exact: true },
     ],
   },
   {
     id: 'polish',
     code: 'PS-04',
-    title: 'Полировка и защита',
+    title: 'Полировка и защита',
     swatch: '#6cb8f2',
     items: [
       { name: 'Восстановительная полировка кузова', price: 15000 },
@@ -65,7 +65,7 @@ export const priceGroups: PriceGroup[] = [
   {
     id: 'custom',
     code: 'PS-06',
-    title: 'Дизайн и детали',
+    title: 'Дизайн и детали',
     swatch: '#ff7a2f',
     items: [
       { name: 'Суппорты, комплект', price: 8000 },

@@ -21,10 +21,10 @@ export function Services() {
       <div className="wrap">
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
           <motion.h2 {...show(0.1)} id="services-title" className="h2 md:col-span-7">
-            Что <span className="text-pink-hi">красим</span>
+            Что <span className="accent text-pink-hi">красим</span>
           </motion.h2>
-          <motion.p {...show(0.2)} className="max-w-[40ch] text-[17px] leading-relaxed text-white/65 md:col-span-5">
-            Цену называем после осмотра и не меняем в процессе. Ниже — ориентир.
+          <motion.p {...show(0.2)} className="lead max-w-[40ch] text-white/70 md:col-span-5">
+            Цену называем после осмотра и не меняем в процессе. Ниже — ориентир.
           </motion.p>
         </div>
 
@@ -40,13 +40,13 @@ export function Services() {
                 <span aria-hidden className="absolute inset-0 origin-left scale-x-0 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-x-100" style={{ background: `linear-gradient(90deg, ${s.swatch}33, transparent 80%)` }} />
                 <span className="relative h-10 w-10 rounded-full md:h-12 md:w-12" style={{ background: `radial-gradient(circle at 32% 28%, color-mix(in srgb, ${s.swatch} 50%, #fff), ${s.swatch} 62%)` }} aria-hidden />
                 <span className="relative">
-                  <span className="block font-display text-[clamp(1.25rem,2.6vw,2.1rem)] font-bold tracking-[-0.045em]">{s.title}</span>
-                  <span className="mt-1 block text-[14px] text-white/60 md:hidden">{fromRub(s.priceFrom)} · {s.term}</span>
+                  <span className="h3 block text-[clamp(1.2rem,2.3vw,1.85rem)]">{s.title}</span>
+                  <span className="t-sm mt-1.5 block text-white/65 md:hidden">{fromRub(s.priceFrom)} · {s.term}</span>
                 </span>
-                <span className="relative hidden text-[15.5px] leading-relaxed text-white/65 md:block">{s.lead}</span>
+                <span className="t-sm relative hidden text-white/70 md:block">{s.lead}</span>
                 <span className="relative hidden text-right md:block">
-                  <span className="block font-display text-[20px] font-bold tracking-[-0.04em]">{fromRub(s.priceFrom)}</span>
-                  <span className="text-[13px] text-white/55">{s.term}</span>
+                  <span className="stat block text-[20px]">{fromRub(s.priceFrom)}</span>
+                  <span className="t-cap text-white/60">{s.term}</span>
                 </span>
                 <span className="relative grid h-11 w-11 place-items-center rounded-full bg-white/10 transition-colors group-hover:bg-pink md:h-12 md:w-12">
                   <ArrowUpRight size={20} aria-hidden />

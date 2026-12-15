@@ -54,14 +54,15 @@ export function LetterDrips({ text, color, picks, startDelay = 0 }: { text: stri
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
       const fs = parseFloat(cs.fontSize);
-      const font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      const upper = cs.textTransform === 'uppercase';
       const baseline = (base.current?.getBoundingClientRect().top ?? r.bottom) - r.top;
       setSize({ w: r.width, h: r.height });
       setSpots(
         picks.flatMap((p) => {
           const c = chars.current[p.i]?.getBoundingClientRect();
           if (!c) return [];
-          const runs = stems(text[p.i], font, fs);
+          const runs = stems(upper ? text[p.i].toUpperCase() : text[p.i], font, fs);
           const run = p.stem === 'first' ? runs[0] : runs[runs.length - 1];
           if (!run) return [];
           return [{ x: c.left - r.left + (run[0] + run[1]) / 2, y: baseline, stem: run[1] - run[0], len: fs * p.len, delay: p.delay ?? 0 }];

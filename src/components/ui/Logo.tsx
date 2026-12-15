@@ -19,7 +19,7 @@ export function Logo() {
     <span className="flex items-center gap-3">
       <LogoMark />
       <span className="leading-none">
-        <span className="block font-display text-[16px] font-bold tracking-[-0.04em]">{site.brand.name}</span>
+        <span className="block font-display text-[15px] font-extrabold uppercase tracking-[0.01em]">{site.brand.name}</span>
         <span className="label mt-1 block text-[9.5px]">{site.brand.tagline}</span>
       </span>
     </span>

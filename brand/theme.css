@@ -3,10 +3,10 @@
  * Для новой мастерской меняются только значения ниже — вёрстка подхватит их сама.
  *   bg / surface — фоны, line — линии, ink — текст (1 ярче, 3 тусклее),
  *   pink — главный акцент (кнопки, краска; сейчас пурпурный), sky — второй акцент (голубая краска, подписи).
- *   Шрифты: display — заголовки, sans — текст, mono — коды цветов и подписи.
+ *   Шрифты: display — заголовки, sans — текст (оба Montserrat), mono — коды цветов и метки на скотче.
  */
-@import '@fontsource-variable/unbounded/index.css';
-@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource-variable/montserrat/wght.css';
+@import '@fontsource-variable/montserrat/wght-italic.css';
 @import '@fontsource/ibm-plex-mono/cyrillic-500.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
 
@@ -30,8 +30,8 @@
   --color-navy: #0c213d;
   --color-tape: #f4e9bd;
 
-  --font-display: 'Unbounded Variable', 'Manrope Variable', system-ui, sans-serif;
-  --font-sans: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  --font-display: 'Montserrat Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: 'Montserrat Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

@@ -62,7 +62,7 @@ export const demoAdapter: BookingAdapter = {
     // Повторная проверка окна перед записью — так же поступает сервер
     const slot = (await this.getSlots(req.date)).find((s) => s.time === req.time);
     if (!slot || slot.status !== 'free') {
-      return { ok: false, reason: 'slot_taken', message: 'Это время только что заняли. Выберите другое окно.' };
+      return { ok: false, reason: 'slot_taken', message: 'Это время только что заняли. Выберите другое окно.' };
     }
     const local = readLocal();
     local[`${req.date}T${req.time}`] = true;

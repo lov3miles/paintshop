@@ -10,7 +10,7 @@ import { toISODate } from './time';
  */
 const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
-const NETWORK_MSG = 'Не удалось связаться с сервером. Попробуйте ещё раз, запишитесь через Telegram или позвоните.';
+const NETWORK_MSG = 'Не удалось связаться с сервером. Попробуйте ещё раз, запишитесь через Telegram или позвоните.';
 
 async function getJson<T>(path: string): Promise<T> {
   const r = await fetch(`${API}${path}`, { cache: 'no-store' });
@@ -40,10 +40,10 @@ export const apiAdapter: BookingAdapter = {
         const j = (await r.json()) as { id: number; telegramLink: string | null };
         return { ok: true, id: String(j.id), mode: 'live', telegramLink: j.telegramLink };
       }
-      if (r.status === 409) return { ok: false, reason: 'slot_taken', message: 'Это время только что заняли. Выберите другое окно.' };
-      if (r.status === 422) return { ok: false, reason: 'validation', message: 'Проверьте поля формы и фото (JPG или PNG, до 5 штук).' };
+      if (r.status === 409) return { ok: false, reason: 'slot_taken', message: 'Это время только что заняли. Выберите другое окно.' };
+      if (r.status === 422) return { ok: false, reason: 'validation', message: 'Проверьте поля формы и фото (JPG или PNG, до 5 штук).' };
       if (r.status === 413) return { ok: false, reason: 'validation', message: 'Фото слишком большие. Попробуйте приложить меньше снимков.' };
-      if (r.status === 429) return { ok: false, reason: 'rate_limited', message: 'Слишком много заявок подряд. Попробуйте позже или позвоните нам.' };
+      if (r.status === 429) return { ok: false, reason: 'rate_limited', message: 'Слишком много заявок подряд. Попробуйте позже или позвоните нам.' };
       return { ok: false, reason: 'network', message: NETWORK_MSG };
     } catch {
       return { ok: false, reason: 'network', message: NETWORK_MSG };

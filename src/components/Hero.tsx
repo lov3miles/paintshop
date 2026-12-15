@@ -49,19 +49,19 @@ export function Hero() {
 
           <h1 id="hero-title" className="display mt-7 text-[clamp(2.7rem,7.2vw,6.4rem)]">
             <motion.span className="block" {...up(0.12)}>Цвет как</motion.span>
-            <motion.span className="block" {...up(0.2)}>с завода.</motion.span>
-            <motion.span className="block text-pink" {...up(0.3)}>
-              <LetterDrips text="Или ярче." color="var(--color-pink)" picks={picks} startDelay={reduce ? 0 : 1} />
+            <motion.span className="block" {...up(0.2)}>с завода.</motion.span>
+            <motion.span className="accent block text-pink" {...up(0.3)}>
+              <LetterDrips text="Или ярче." color="var(--color-pink)" picks={picks} startDelay={reduce ? 0 : 1} />
             </motion.span>
           </h1>
 
-          <motion.p {...up(0.45)} className="mt-12 max-w-[34ch] text-[18px] leading-relaxed text-ink-2 md:text-[19px]">
-            Красим элементы и весь кузов в камере, подбираем цвет по коду. Так, что не найдёте, где был ремонт.
+          <motion.p {...up(0.45)} className="lead mt-12 max-w-[36ch] text-ink-2">
+            Красим элементы и весь кузов в камере, подбираем цвет по коду. Так, что не найдёте, где был ремонт.
           </motion.p>
 
           <motion.div {...up(0.55)} className="mt-8 flex flex-wrap gap-3">
             <a href="#booking" onClick={(e) => (e.preventDefault(), scrollToId('booking'))} className="btn btn-primary">
-              Записаться на осмотр <ArrowRight size={18} strokeWidth={2} />
+              Записаться на осмотр <ArrowRight size={18} strokeWidth={2} />
             </a>
             <a href="#studio" onClick={(e) => (e.preventDefault(), scrollToId('studio'))} className="btn btn-sky">
               Примерить цвет
@@ -73,9 +73,9 @@ export function Hero() {
               <div key={f.label}>
                 <dt className="sr-only">{f.label}</dt>
                 <dd>
-                  <span className="font-display text-[clamp(1.6rem,2.6vw,2.3rem)] font-bold tracking-[-0.05em]">{f.value}</span>
-                  <span className="ml-1.5 text-[14px] font-semibold text-ink-2">{f.unit}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-ink-3">{f.label}</span>
+                  <span className="stat text-[clamp(1.6rem,2.6vw,2.3rem)]">{f.value}</span>
+                  <span className="t-sm ml-1.5 font-semibold text-ink-2">{f.unit}</span>
+                  <span className="t-cap mt-1 block text-ink-3">{f.label}</span>
                 </dd>
               </div>
             ))}
@@ -109,7 +109,7 @@ export function Hero() {
               data-no-spray
             >
               <div className="h-[72px] rounded-[12px] sm:h-[92px]" style={{ background: `linear-gradient(160deg, ${chip.hex} 0%, color-mix(in srgb, ${chip.hex} 70%, #000) 100%)` }} />
-              <p className="mt-2 text-[13px] font-bold leading-tight">{chip.name}</p>
+              <p className="mt-2 text-[13px] font-bold leading-[1.25]">{chip.name}</p>
               <p className="label num mt-0.5 text-[10px]">{chip.code}</p>
             </motion.div>
           </motion.div>
@@ -122,10 +122,10 @@ export function Hero() {
           initial={false}
           animate={{ opacity: sprayed ? 0 : 1, y: sprayed ? 8 : 0 }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2.5 rounded-full bg-surface/80 px-4 py-2 text-[13.5px] font-semibold text-ink-2 shadow-sm backdrop-blur"
+          className="inline-flex items-center gap-2.5 rounded-full bg-surface/80 px-4 py-2 t-cap font-semibold text-ink-2 shadow-sm backdrop-blur"
         >
-          <span className="hidden items-center gap-2.5 [@media(pointer:fine)]:inline-flex"><SprayCan size={16} className="text-pink" /> Зажмите мышь на фоне — порисуйте баллончиком</span>
-          <span className="inline-flex items-center gap-2.5 [@media(pointer:fine)]:hidden"><Hand size={16} className="text-pink" /> Листайте пальцем — за ним останется краска</span>
+          <span className="hidden items-center gap-2.5 [@media(pointer:fine)]:inline-flex"><SprayCan size={16} className="text-pink" /> Зажмите мышь на фоне — порисуйте баллончиком</span>
+          <span className="inline-flex items-center gap-2.5 [@media(pointer:fine)]:hidden"><Hand size={16} className="text-pink" /> Листайте пальцем — за ним останется краска</span>
         </motion.p>
       </div>
     </section>

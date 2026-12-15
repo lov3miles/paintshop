@@ -55,7 +55,7 @@ export function ColorStudio() {
   return (
     <section id="studio" aria-labelledby="studio-title" className="relative bg-sky-soft pb-24 pt-40 md:pb-28 md:pt-48">
       <div className="wrap">
-        <SectionHead label="Подбор цвета" id="studio-title" tilt={1.5} title="Примерьте цвет" aside="Нажмите на детали и выберите цвет — покажем результат и посчитаем цену." />
+        <SectionHead label="Подбор цвета" id="studio-title" tilt={1.5} title="Примерьте цвет" aside="Нажмите на детали и выберите цвет — покажем результат и посчитаем цену." />
 
         <div className="mt-12 grid gap-4 lg:grid-cols-12">
           {/* Покрасочная камера */}
@@ -76,7 +76,7 @@ export function ColorStudio() {
                     role="tab"
                     aria-selected={v.id === viewId}
                     onClick={() => setViewId(v.id)}
-                    className={`min-h-8 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${v.id === viewId ? 'bg-navy text-white' : 'text-ink-2 hover:text-ink'}`}
+                    className={`min-h-8 rounded-full px-3.5 text-[13px] font-semibold tracking-[0.005em] transition-colors ${v.id === viewId ? 'bg-navy text-white' : 'text-ink-2 hover:text-ink'}`}
                   >
                     {v.label}
                   </button>
@@ -95,7 +95,7 @@ export function ColorStudio() {
                   viewBox={VIEW_BOX}
                   className="relative block w-full px-2 md:px-6"
                   role="img"
-                  aria-label={`Машина, вид ${view.label.toLowerCase()}: отмеченные детали в цвете ${paint.name}`}
+                  aria-label={`Машина, вид ${view.label.toLowerCase()}: отмеченные детали в цвете ${paint.name}`}
                 >
                   <defs>
                     <linearGradient id="car-shade" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="290">
@@ -175,7 +175,7 @@ export function ColorStudio() {
                 </motion.svg>
               </AnimatePresence>
             </div>
-            <p className="relative px-5 pb-5 pt-2 text-[13.5px] text-ink-3 md:px-7">Нажмите на деталь, чтобы отметить или снять её.</p>
+            <p className="t-cap relative px-5 pb-5 pt-2 text-ink-3 md:px-7">Нажмите на деталь, чтобы отметить или снять её.</p>
           </div>
 
           {/* Панель выбора */}
@@ -217,14 +217,14 @@ export function ColorStudio() {
                       onClick={() => toggle(p.id)}
                       onPointerEnter={() => setHover(p.id)}
                       onPointerLeave={() => setHover(null)}
-                      className={`min-h-9 rounded-full px-3 text-[13px] font-semibold transition-colors ${on ? 'bg-navy text-white' : 'bg-sky-soft/60 text-ink-2 hover:text-ink'}`}
+                      className={`min-h-9 rounded-full px-3 text-[13px] font-semibold tracking-[0.005em] transition-colors ${on ? 'bg-navy text-white' : 'bg-sky-soft/60 text-ink-2 hover:text-ink'}`}
                     >
                       {p.title}
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-3 flex gap-4 text-[13.5px] font-semibold">
+              <div className="t-cap mt-3 flex gap-4 font-semibold">
                 <button type="button" onClick={() => (setSelected(new Set(ids)), repaint())} className="link-u text-pink">Весь кузов</button>
                 <button type="button" onClick={() => (setSelected(new Set()), repaint())} className="link-u inline-flex items-center gap-1.5 text-ink-3 hover:text-ink">
                   <RotateCcw size={13} /> Сбросить
@@ -243,19 +243,19 @@ export function ColorStudio() {
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -14, opacity: 0 }}
                       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                      className="font-display text-[28px] font-bold tracking-[-0.05em]"
+                      className="stat text-[28px]"
                       aria-live="polite"
                     >
                       {selected.size ? fromRub(total) : '—'}
                     </motion.p>
                   </AnimatePresence>
                 </div>
-                <p className="pb-1.5 text-right text-[13px] text-ink-3">
+                <p className="t-cap pb-1.5 text-right text-ink-3">
                   {isFull ? 'весь кузов' : `${selected.size} ${plural(selected.size, ['деталь', 'детали', 'деталей'])}`}
                 </p>
               </div>
               <button type="button" disabled={!selected.size} onClick={book} className="btn btn-primary mt-4 w-full disabled:cursor-not-allowed disabled:opacity-50">
-                Записаться с расчётом <ArrowRight size={18} />
+                Записаться с расчётом <ArrowRight size={18} />
               </button>
               {site.demo && <p className="mt-3 text-center"><span className="demo-tag">Демо: цены примерные</span></p>}
             </div>

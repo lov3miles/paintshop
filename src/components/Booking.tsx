@@ -77,11 +77,11 @@ export function Booking() {
 
   const validate = (): Errors => {
     const e: Errors = {};
-    if (!date || !time) e.slot = 'Выберите дату и свободное время';
+    if (!date || !time) e.slot = 'Выберите дату и свободное время';
     if (form.name.trim().length < 2) e.name = 'Укажите имя';
-    if (!isValidPhone(form.phone)) e.phone = 'Номер в формате +7 (900) 000-00-00';
-    if (form.car.trim().length < 2) e.car = 'Укажите марку и модель';
-    if (!form.consent) e.consent = 'Нужно согласие на обработку данных';
+    if (!isValidPhone(form.phone)) e.phone = 'Номер в формате +7 (900) 000-00-00';
+    if (form.car.trim().length < 2) e.car = 'Укажите марку и модель';
+    if (!form.consent) e.consent = 'Нужно согласие на обработку данных';
     return e;
   };
 
@@ -133,21 +133,21 @@ export function Booking() {
         <SectionHead
           label="Онлайн-запись"
           id="booking-title"
-          title="Запишитесь на осмотр"
-          aside="Полчаса: посмотрим машину, подберём цвет и назовём цену. Бесплатно."
+          title="Запишитесь на осмотр"
+          aside="Полчаса: посмотрим машину, подберём цвет и назовём цену. Бесплатно."
         />
 
         {site.demo && booking.mode === 'demo' && (
-          <p className="mt-10 flex flex-wrap items-center gap-3 text-[14px] text-ink-2">
+          <p className="t-sm mt-10 flex flex-wrap items-center gap-3 text-ink-2">
             <span className="demo-tag">Тестовый режим</span>
-            Заявки пока никуда не отправляются.
+            Заявки пока никуда не отправляются.
           </p>
         )}
 
         <form id="booking-form" onSubmit={submit} noValidate className="mt-8 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             {/* ─── Услуга: выкрасы на веере ─── */}
-            <Step n="01" title="Что делаем">
+            <Step n="01" title="Что делаем">
               <div id={`${uid}-service`} role="radiogroup" aria-label="Услуга" className="scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-2 pt-1">
                 {bookingServices.map((s, i) => {
                   const on = s.id === serviceId;
@@ -167,14 +167,14 @@ export function Booking() {
                       </span>
                       <span className="block px-3 pb-3 pt-2">
                         <span className="label block text-[9.5px]">№ {String(i + 1).padStart(2, '0')}</span>
-                        <span className="mt-0.5 block text-[13px] font-bold leading-tight">{s.title}</span>
+                        <span className="mt-1 block text-[13px] font-bold leading-[1.25]">{s.title}</span>
                       </span>
                     </button>
                   );
                 })}
               </div>
               {partId && partById[partId] && (
-                <p className="mt-3 flex items-center gap-2 text-[14px]">
+                <p className="t-sm mt-3 flex items-center gap-2">
                   <span className="label">Деталь</span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1">
                     {partById[partId].title}
@@ -235,9 +235,9 @@ export function Booking() {
             </Step>
 
             {/* ─── Время: полоски выкраса от утреннего голубого к вечернему пурпуру ─── */}
-            <Step n="03" title="Во сколько" className="mt-10">
+            <Step n="03" title="Во сколько" className="mt-10">
               {date && (
-                <p className="mb-4 text-[15px] text-ink-2">
+                <p className="t-sm mb-4 text-ink-2">
                   {humanDate(date)} · <span className="text-ink">{freeCount ? `свободно ${freeCount}` : 'свободных окон нет'}</span>
                 </p>
               )}
@@ -276,7 +276,7 @@ export function Booking() {
                   );
                 })}
               </div>
-              {errors.slot && <p className="mt-3 text-[14px] text-pink" role="alert">{errors.slot}</p>}
+              {errors.slot && <p className="t-sm mt-3 text-pink" role="alert">{errors.slot}</p>}
             </Step>
           </div>
 
@@ -287,19 +287,19 @@ export function Booking() {
               <AnimatePresence mode="wait" initial={false}>
                 {done ? (
                   <motion.div key="done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease }} role="status" className="pb-4">
-                    <p className="label label-pink">Принято в работу</p>
+                    <p className="label label-pink">Принято в работу</p>
                     {done.mode === 'demo' ? (
                       <>
-                        <h3 className="h3 mt-3 text-[28px]">Тестовая заявка готова</h3>
-                        <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-                          Это демо: заявка <strong className="font-semibold text-ink">не отправлена</strong> в мастерскую. В рабочей версии мастер получит её в Telegram и перезвонит.
+                        <h3 className="h3 mt-3 text-[26px]">Тестовая заявка готова</h3>
+                        <p className="t-body mt-3 text-ink-2">
+                          Это демо: заявка <strong className="font-semibold text-ink">не отправлена</strong> в мастерскую. В рабочей версии мастер получит её в Telegram и перезвонит.
                         </p>
                       </>
                     ) : (
                       <>
-                        <h3 className="h3 mt-3 text-[28px]">Заявка №{done.id} отправлена</h3>
-                        <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-                          Окно держим за вами, пока мастер не подтвердит время. Позвоним на <span className="num whitespace-nowrap text-ink">{done.phone}</span>.
+                        <h3 className="h3 mt-3 text-[26px]">Заявка №{done.id} отправлена</h3>
+                        <p className="t-body mt-3 text-ink-2">
+                          Окно держим за вами, пока мастер не подтвердит время. Позвоним на <span className="num whitespace-nowrap text-ink">{done.phone}</span>.
                         </p>
                         {done.telegramLink && (
                           <a href={done.telegramLink} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6 w-full">
@@ -343,8 +343,8 @@ export function Booking() {
                       <Field id={`${uid}-car`} label="Машина" error={errors.car}>
                         <input id={`${uid}-car`} className="line-field" placeholder="Kia Rio 2019" value={form.car} onChange={(e) => set('car', e.target.value)} aria-invalid={!!errors.car} aria-describedby={errors.car ? `${uid}-car-err` : undefined} />
                       </Field>
-                      <Field id={`${uid}-comment`} label="Что красим" hint="необязательно">
-                        <input id={`${uid}-comment`} className="line-field" placeholder="бампер и крыло" value={form.comment} onChange={(e) => set('comment', e.target.value)} />
+                      <Field id={`${uid}-comment`} label="Что красим" hint="необязательно">
+                        <input id={`${uid}-comment`} className="line-field" placeholder="бампер и крыло" value={form.comment} onChange={(e) => set('comment', e.target.value)} />
                       </Field>
                       {/* Ловушка для спам-ботов: люди это поле не видят и не заполняют */}
                       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -354,10 +354,10 @@ export function Booking() {
 
                     <Ticket rows={[
                       ['Работа', svc?.title ?? '—'],
-                      ['Когда', date && time ? `${humanDate(date)}, ${time}` : 'выберите дату и время'],
+                      ['Когда', date && time ? `${humanDate(date)}, ${time}` : 'выберите дату и время'],
                     ]} />
 
-                    <label className="mt-5 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-ink-2">
+                    <label className="t-cap mt-5 flex cursor-pointer items-start gap-3 text-ink-2">
                       <input
                         id={`${uid}-consent`}
                         type="checkbox"
@@ -367,13 +367,13 @@ export function Booking() {
                         className="mt-0.5 h-5 w-5 flex-none cursor-pointer appearance-none rounded-md border border-line-2 bg-transparent bg-center bg-no-repeat checked:border-pink checked:bg-pink checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22M3.5%208.5l3%203%206-7%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%221.8%22/%3E%3C/svg%3E')]"
                       />
                       <span>
-                        Согласен на обработку персональных данных по{' '}
+                        Согласен на обработку персональных данных по{' '}
                         <a href="privacy.html" target="_blank" className="text-ink underline decoration-line-2 underline-offset-4 hover:decoration-pink">политике конфиденциальности</a>
                       </span>
                     </label>
-                    {errors.consent && <p className="mt-2 text-[13px] text-pink">{errors.consent}</p>}
+                    {errors.consent && <p className="t-cap mt-2 text-pink">{errors.consent}</p>}
 
-                    {serverError && <p className="mt-5 rounded-[12px] bg-pink-soft px-4 py-3 text-[14px]" role="alert">{serverError}</p>}
+                    {serverError && <p className="mt-5 rounded-[12px] bg-pink-soft px-4 py-3 t-sm" role="alert">{serverError}</p>}
 
                     <button type="submit" disabled={sending} className="btn btn-primary mt-6 w-full">
                       {sending ? (
@@ -391,8 +391,8 @@ export function Booking() {
                         <Send size={17} strokeWidth={1.75} /> Через Telegram
                       </a>
                     )}
-                    <p className="mt-4 text-center text-[13px] text-ink-3">
-                      Или позвоните: <a href={site.contacts.phoneHref} className="num text-ink-2 hover:text-ink">{site.contacts.phone}</a>
+                    <p className="t-cap mt-4 text-center text-ink-3">
+                      Или позвоните: <a href={site.contacts.phoneHref} className="num text-ink-2 hover:text-ink">{site.contacts.phone}</a>
                     </p>
                   </motion.div>
                 )}
@@ -450,7 +450,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
         {hint && <span className="normal-case tracking-normal">{hint}</span>}
       </label>
       {children}
-      {error && <p id={`${id}-err`} className="mt-1.5 text-[13px] text-pink">{error}</p>}
+      {error && <p id={`${id}-err`} className="t-cap mt-1.5 text-pink">{error}</p>}
     </div>
   );
 }

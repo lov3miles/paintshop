@@ -45,7 +45,7 @@ export function Header() {
             <ul className="flex items-center gap-1">
               {site.nav.map((n) => (
                 <li key={n.id}>
-                  <a href={`#${n.id}`} onClick={go(n.id)} className="rounded-full px-3.5 py-2 text-[14.5px] font-semibold text-ink-2 transition-colors hover:bg-surface hover:text-ink">
+                  <a href={`#${n.id}`} onClick={go(n.id)} className="rounded-full px-3.5 py-2 text-[14px] font-semibold tracking-[0.005em] text-ink-2 transition-colors hover:bg-surface hover:text-ink">
                     {n.label}
                   </a>
                 </li>
@@ -56,7 +56,7 @@ export function Header() {
             <a href={site.contacts.phoneHref} className="num hidden text-[14px] font-medium text-ink xl:block">
               {site.contacts.phone}
             </a>
-            <a href="#booking" onClick={go('booking')} className="btn btn-primary hidden min-h-[44px] px-5 text-[14px] sm:inline-flex">
+            <a href="#booking" onClick={go('booking')} className="btn btn-primary hidden min-h-[44px] px-5 text-[12.5px] sm:inline-flex">
               Записаться
             </a>
             <a href={site.contacts.phoneHref} aria-label="Позвонить" className="grid h-11 w-11 place-items-center rounded-full bg-surface text-ink sm:hidden">
@@ -88,7 +88,7 @@ export function Header() {
             <ul className="wrap pt-6">
               {site.nav.map((n, i) => (
                 <motion.li key={n.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-                  <a href={`#${n.id}`} onClick={go(n.id)} className="flex items-baseline justify-between border-b border-line py-4 font-display text-[26px] font-semibold tracking-[-0.04em]">
+                  <a href={`#${n.id}`} onClick={go(n.id)} className="flex items-baseline justify-between border-b border-line py-4 font-display text-[24px] font-extrabold uppercase tracking-[-0.015em]">
                     {n.label}
                     <span className="label num">0{i + 1}</span>
                   </a>
@@ -96,7 +96,7 @@ export function Header() {
               ))}
             </ul>
             <div className="wrap mt-8 grid gap-3 pb-10">
-              <a href="#booking" onClick={go('booking')} className="btn btn-primary w-full">Записаться на осмотр</a>
+              <a href="#booking" onClick={go('booking')} className="btn btn-primary w-full">Записаться на осмотр</a>
               <a href={site.contacts.phoneHref} className="btn btn-ghost num w-full">{site.contacts.phone}</a>
             </div>
           </motion.nav>

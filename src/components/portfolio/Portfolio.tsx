@@ -13,13 +13,13 @@ export function Portfolio() {
   return (
     <section id="works" aria-labelledby="works-title" className="relative py-24 md:py-28">
       <div className="wrap">
-        <SectionHead label="Наши работы" id="works-title" tilt={-1} title="Найдите, где красили" aside="Потяните ползунок: цвет на стыке со старой краской не отличается." />
+        <SectionHead label="Наши работы" id="works-title" tilt={-1} title="Найдите, где красили" aside="Потяните ползунок: цвет на стыке со старой краской не отличается." />
 
         <div className="mt-12 grid gap-4 lg:grid-cols-12">
           {compare && compare.kind === 'compare' && (
             <figure className="lg:col-span-8">
               <BeforeAfter before={compare.before} after={compare.after} label={compare.title} className="aspect-[4/3] rounded-[28px] md:aspect-[16/10]" />
-              <figcaption className="mt-3 flex justify-between gap-4 px-1 text-[14px]">
+              <figcaption className="t-sm mt-3 flex justify-between gap-4 px-1">
                 <span className="font-bold">{compare.title}</span>
                 <span className="text-right text-ink-3">{compare.car}</span>
               </figcaption>
@@ -37,7 +37,7 @@ export function Portfolio() {
           </div>
         </div>
         {site.demo && (
-          <p className="mt-6 flex flex-wrap items-center gap-3 text-[13px] text-ink-3">
+          <p className="t-cap mt-6 flex flex-wrap items-center gap-3 text-ink-3">
             <span className="demo-tag">Демо</span> {photoCredit}
           </p>
         )}

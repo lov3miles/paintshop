@@ -46,7 +46,7 @@ function preloadFonts(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html;
         const tags = Object.keys(ctx.bundle)
-          .filter((f) => /(unbounded-cyrillic-wght|manrope-cyrillic-wght)-normal.*\.woff2$/.test(f))
+          .filter((f) => /montserrat-cyrillic-wght-(normal|italic).*\.woff2$/.test(f))
           .map((f) => ({
             tag: 'link',
             attrs: { rel: 'preload', href: `./${f}`, as: 'font', type: 'font/woff2', crossorigin: '' },

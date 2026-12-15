@@ -13,7 +13,7 @@ export function SectionHead({ label, title, aside, id, tilt = -2 }: Props) {
           {title}
         </Reveal>
       </div>
-      {aside && <div className="max-w-[46ch] text-[17px] leading-relaxed text-ink-2 md:col-span-5 md:pb-1 md:pl-10">{aside}</div>}
+      {aside && <div className="lead max-w-[44ch] text-ink-2 md:col-span-5 md:pb-1 md:pl-10">{aside}</div>}
     </header>
   );
 }

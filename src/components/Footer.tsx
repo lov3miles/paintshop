@@ -38,13 +38,13 @@ export function Footer() {
 
           <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-3">Эмаль автомобильная · для вашей машины</p>
-              <p className="mt-3 font-display text-[clamp(2.6rem,7vw,5.4rem)] font-bold leading-[0.88] tracking-[-0.06em]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-3">Эмаль автомобильная · для вашей машины</p>
+              <p className="display mt-3 text-[clamp(2.3rem,6.4vw,4.9rem)] leading-[0.95]">
                 {site.brand.name}
                 <span className="text-pink">.</span>
               </p>
-              <p className="mt-4 max-w-[36ch] text-[15px] text-ink-2">
-                Способ применения: приезжайте на осмотр, подберём цвет и назовём цену. Бесплатно.
+              <p className="t-body mt-4 max-w-[38ch] text-ink-2">
+                Способ применения: приезжайте на осмотр, подберём цвет и назовём цену. Бесплатно.
               </p>
               <div className="mt-7 grid gap-2 sm:flex sm:flex-wrap">
                 <a href={c.phoneHref} className="btn btn-primary"><Phone size={17} /> Позвонить</a>
@@ -59,7 +59,7 @@ export function Footer() {
               </LabelRow>
               <LabelRow k="Адрес">
                 <span>{site.city}, {c.address}</span>
-                <a href={mapHref} target="_blank" rel="noopener noreferrer" className="mt-0.5 block text-pink hover:underline">на карте →</a>
+                <a href={mapHref} target="_blank" rel="noopener noreferrer" className="mt-0.5 block text-pink hover:underline">на карте →</a>
               </LabelRow>
               {c.hours.map((h) => (
                 <LabelRow key={h.days} k={h.days}>{h.time}</LabelRow>
@@ -79,11 +79,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-6 text-[13.5px] text-white/55">
+        <div className="t-cap mt-16 flex flex-wrap items-center justify-between gap-6 text-white/60">
           <span className="flex items-center gap-3">
             <LogoMark size={30} /> © {new Date().getFullYear()} {site.brand.name}
           </span>
-          <nav aria-label="Разделы в подвале" className="flex flex-wrap gap-x-5 gap-y-2">
+          <nav aria-label="Разделы в подвале" className="flex flex-wrap gap-x-5 gap-y-2">
             {site.nav.map((n) => (
               <a key={n.id} href={`#${n.id}`} onClick={(e) => (e.preventDefault(), scrollToId(n.id))} className="link-u hover:text-white">{n.label}</a>
             ))}
